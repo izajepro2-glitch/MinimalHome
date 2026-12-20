@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.MinimalHome" parent="android:Theme.Material.NoActionBar" />
+</resources>
