@@ -3,6 +3,8 @@ package com.example.minimalhome
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -73,7 +75,9 @@ fun MinimalLauncher() {
     var clockY by remember { mutableFloatStateOf(prefs.getFloat("clock_y", 0f)) }
     var barX by remember { mutableFloatStateOf(prefs.getFloat("bar_x", 0f)) }
     var barY by remember { mutableFloatStateOf(prefs.getFloat("bar_y", 0f)) }
-    var wallpaperIndex by remember { mutableIntStateOf(prefs.getInt("wallpaper_index", 0).coerceIn(0, DARK_WALLPAPERS.lastIndex)) }
+    var wallpaperIndex by remember {
+        mutableIntStateOf(prefs.getInt("wallpaper_index", 0).coerceIn(0, DARK_WALLPAPERS.lastIndex))
+    }
 
     val selectedWallpaper = DARK_WALLPAPERS[wallpaperIndex]
     val bgBrush = remember(selectedWallpaper) {
@@ -120,7 +124,7 @@ fun MinimalLauncher() {
                     .offset(x = barX.dp, y = (120f + barY).dp)
                     .fillMaxWidth(0.75f)
             ) {
-                apps.take(5).forEach { app -&gt;
+                apps.take(5).forEach { app ->
                     Text(
                         text = app.label,
                         color = Color.White,
@@ -163,7 +167,7 @@ fun MinimalLauncher() {
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
                 Text(
-                    text = "← INICIO",
+                    text = "<- INICIO",
                     color = Color(0xFF9AA3B2),
                     modifier = Modifier
                         .clickable {
@@ -182,7 +186,7 @@ fun MinimalLauncher() {
                 )
                 Spacer(Modifier.height(12.dp))
                 LazyColumn {
-                    items(filtered, key = { it.packageName }) { app -&gt;
+                    items(filtered, key = { it.packageName }) { app ->
                         Text(
                             text = app.label,
                             color = Color.White,
@@ -221,7 +225,12 @@ fun MinimalLauncher() {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Personalizar Inicio", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "Personalizar Inicio",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                         Text(
                             "CERRAR",
                             color = Color(0xFF9AA3B2),
@@ -238,7 +247,7 @@ fun MinimalLauncher() {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DARK_WALLPAPERS.forEach { wp -&gt;
+                        DARK_WALLPAPERS.forEach { wp ->
                             val isSelected = wp.id == wallpaperIndex
                             Box(
                                 modifier = Modifier
@@ -267,7 +276,11 @@ fun MinimalLauncher() {
                     }
 
                     Spacer(Modifier.height(20.dp))
-                    Text("Posición del reloj (X: ${clockX.toInt()}dp, Y: ${clockY.toInt()}dp)", color = Color(0xFFC6CEDB), fontSize = 14.sp)
+                    Text(
+                        "Posición del reloj (X: ${clockX.toInt()}dp, Y: ${clockY.toInt()}dp)",
+                        color = Color(0xFFC6CEDB),
+                        fontSize = 14.sp
+                    )
                     Slider(
                         value = clockX,
                         onValueChange = {
@@ -288,7 +301,11 @@ fun MinimalLauncher() {
                     )
 
                     Spacer(Modifier.height(12.dp))
-                    Text("Posición de la barra (X: ${barX.toInt()}dp, Y: ${barY.toInt()}dp)", color = Color(0xFFC6CEDB), fontSize = 14.sp)
+                    Text(
+                        "Posición de la barra (X: ${barX.toInt()}dp, Y: ${barY.toInt()}dp)",
+                        color = Color(0xFFC6CEDB),
+                        fontSize = 14.sp
+                    )
                     Slider(
                         value = barX,
                         onValueChange = {
@@ -332,12 +349,25 @@ fun MinimalLauncher() {
 
 private fun currentTime(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
-private fun loadLaunchableApps(context: Context): List&lt;AppEntry&gt; {
-    val pm = context.packageManager
+private fun loadLaunchableApps(context: Context): List<AppEntry> {
+    val pm: PackageManager = context.packageManager
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-    return pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
-        .map { AppEntry(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
-        .filter { it.packageName != context.packageName }
+
+    val resolveInfos: List<ResolveInfo> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()))
+    } else {
+        @Suppress("DEPRECATION")
+        pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+    }
+
+    return resolveInfos
+        .mapNotNull { resolveInfo: ResolveInfo ->
+            val pkgName = resolveInfo.activityInfo?.packageName ?: return@mapNotNull null
+            if (pkgName == context.packageName) return@mapNotNull null
+            val label = resolveInfo.loadLabel(pm)?.toString()?.trim().orEmpty()
+            if (label.isEmpty()) return@mapNotNull null
+            AppEntry(label = label, packageName = pkgName)
+        }
         .distinctBy { it.packageName }
         .sortedBy { it.label.lowercase() }
 }
