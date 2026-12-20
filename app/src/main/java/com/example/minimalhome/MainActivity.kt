@@ -108,11 +108,11 @@ fun MinimalHomeScreen() {
     }
 
     var showSettings by remember { mutableStateOf(false) }
-    var editingDockSlot by remember { mutableStateOf&lt;Int?&gt;(null) }
+    var editingDockSlot by remember { mutableStateOf<Int?>(null) }
 
     val activeTheme = DARK_PRESETS.find { it.id == selectedThemeId } ?: DARK_PRESETS.first()
     val favoriteApps = remember(favoritePackages, installedApps) {
-        favoritePackages.mapNotNull { pkg -&gt; installedApps.find { it.packageName == pkg } }
+        favoritePackages.mapNotNull { pkg -> installedApps.find { it.packageName == pkg } }
     }
 
     fun persistSettings() {
@@ -176,7 +176,7 @@ fun MinimalHomeScreen() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            items(installedApps, key = { it.packageName }) { app -&gt;
+            items(installedApps, key = { it.packageName }) { app ->
                 Text(
                     text = app.label,
                     color = Color.White.copy(alpha = 0.88f),
@@ -294,13 +294,13 @@ fun MinimalHomeScreen() {
             },
             text = {
                 LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
-                    items(installedApps, key = { it.packageName }) { app -&gt;
+                    items(installedApps, key = { it.packageName }) { app ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
                                     val updated = favoritePackages.toMutableList()
-                                    if (slot &lt; updated.size) {
+                                    if (slot < updated.size) {
                                         updated[slot] = app.packageName
                                     } else {
                                         updated.add(app.packageName)
@@ -315,7 +315,9 @@ fun MinimalHomeScreen() {
                             Image(
                                 bitmap = app.icon.toBitmap(64, 64).asImageBitmap(),
                                 contentDescription = app.label,
-                                modifier = Modifier.size(28.dp).clip(RoundedCornerShape(6.dp))
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(RoundedCornerShape(6.dp))
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(app.label, color = Color.White, fontSize = 15.sp)
@@ -345,12 +347,12 @@ fun MinimalHomeScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text("Fondos oscuros", color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Medium)
-                    DARK_PRESETS.chunked(2).forEach { rowPresets -&gt;
+                    DARK_PRESETS.chunked(2).forEach { rowPresets ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            rowPresets.forEach { preset -&gt;
+                            rowPresets.forEach { preset ->
                                 val isSelected = preset.id == selectedThemeId
                                 Box(
                                     modifier = Modifier
@@ -451,5 +453,4 @@ fun MinimalHomeScreen() {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSettings = false }) {
-                
+                TextButton(onCl
