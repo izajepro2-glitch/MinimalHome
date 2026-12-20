@@ -144,7 +144,6 @@ fun MinimalHomeScreen() {
             .systemBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
-        // Reloj con posición configurable
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -166,7 +165,6 @@ fun MinimalHomeScreen() {
             )
         }
 
-        // Lista de apps con posición configurable
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -191,7 +189,6 @@ fun MinimalHomeScreen() {
             }
         }
 
-        // Barra inferior: Dock de favoritos + botón AJUSTES
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -283,7 +280,6 @@ fun MinimalHomeScreen() {
         }
     }
 
-    // Selector rápido para un espacio del dock
     if (editingDockSlot != null) {
         val slot = editingDockSlot!!
         AlertDialog(
@@ -333,7 +329,6 @@ fun MinimalHomeScreen() {
         )
     }
 
-    // Menú AJUSTES
     if (showSettings) {
         AlertDialog(
             onDismissRequest = { showSettings = false },
@@ -453,4 +448,13 @@ fun MinimalHomeScreen() {
                 }
             },
             confirmButton = {
-                TextButton(onCl
+                TextButton(onClick = { showSettings = false }) {
+                    Text("Listo", color = Color.White)
+                }
+            }
+        )
+    }
+}
+
+private fun loadInstalledApps(context: Context): List<AppInfo> {
+    val pm: Packag
